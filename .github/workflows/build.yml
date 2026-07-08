@@ -1,0 +1,31 @@
+name: build-windows
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+      - name: Run tests
+        run: python -m pytest tests -q
+      - name: Build exe
+        run: pyinstaller goshostamp.spec --noconfirm
+      - name: Build installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" build_scripts\installer.iss'
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoshoStampSetup
+          path: build_scripts/Output/GoshoStampSetup.exe
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoshoStamp-exe
+          path: dist/GoshoStamp.exe
