@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>号証スタンプ（ブラウザ版）</title>
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1>号証スタンプ <small>ブラウザ版</small></h1>
+  <div id="crumb" class="crumb"></div>
+  <div class="spacer"></div>
+  <span class="privacy" title="PDFや入力内容はこのブラウザの中だけで処理・保存され、外部のサーバーには送信されません。">🔒 データは外部に送信されません</span>
+  <button id="btn-help" class="ghost">使い方</button>
+</header>
+
+<!-- 開始画面 -->
+<main id="view-start" class="view">
+  <section class="start-head">
+    <div>
+      <h2>事件とプロジェクト</h2>
+      <p class="muted">事件ごとに、証拠説明書1通ごとのプロジェクトを作成します（例: 第1回提出分）。作業内容はこのブラウザ内に自動保存されます。</p>
+    </div>
+    <div class="row-gap">
+      <button id="btn-new-case" class="primary">＋ 事件を新規作成</button>
+      <label class="button">バックアップを読み込む<input id="inp-import" type="file" accept=".zip,.gsbackup" hidden></label>
+    </div>
+  </section>
+  <div id="case-list" class="case-list"></div>
+  <p id="storage-note" class="muted small"></p>
+</main>
+
+<!-- 作業画面 -->
+<main id="view-main" class="view" hidden>
+  <div class="toolbar">
+    <button id="btn-back" class="ghost">← 一覧へ</button>
+    <span class="sep"></span>
+    <label class="button primary">＋ PDFを追加<input id="inp-pdf" type="file" accept="application/pdf,.pdf" multiple hidden></label>
+    <button id="btn-batch">一括付番</button>
+    <button id="btn-dup">重複チェック</button>
+    <span class="sep"></span>
+    <button id="btn-up" title="選択行を上へ">▲</button>
+    <button id="btn-down" title="選択行を下へ">▼</button>
+    <button id="btn-remove" class="danger">選択を削除</button>
+    <span class="sep"></span>
+    <button id="btn-preview">スタンプ位置の確認</button>
+    <button id="btn-settings">環境設定</button>
+    <button id="btn-backup">バックアップ保存</button>
+    <div class="spacer"></div>
+    <button id="btn-export" class="primary big">出力（zip＋証拠説明書）</button>
+  </div>
+  <div id="drop" class="table-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th class="c-chk"><input type="checkbox" id="chk-all" title="全選択"></th>
+        <th class="c-no">No</th>
+        <th class="c-gosho">号証</th>
+        <th>標目</th>
+        <th class="c-date">作成年月日</th>
+        <th class="c-author">作成者</th>
+        <th>立証趣旨</th>
+        <th class="c-note">備考</th>
+        <th class="c-file">元ファイル</th>
+        <th class="c-act">編集</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="empty" class="empty">ここにPDFファイルをドラッグ＆ドロップしてください<br><span class="muted small">または上の「＋ PDFを追加」</span></div>
+  </div>
+  <div id="status" class="statusbar"></div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<dialog id="dlg-big" class="big"><div id="dlg-big-body"></div></dialog>
+<div id="toast" class="toast" hidden></div>
+<div id="busy" class="busy" hidden><div class="busy-box"><div class="spinner"></div><div id="busy-text">処理中…</div><progress id="busy-prog" max="1" value="0"></progress></div></div>
+<noscript>このアプリを使うにはJavaScriptを有効にしてください。</noscript>
+</body>
+</html>

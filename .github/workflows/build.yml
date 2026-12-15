@@ -1,6 +1,7 @@
 name: build-windows
 on:
   push:
+    paths-ignore: ['web/**', 'tests/web/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 jobs:
