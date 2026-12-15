@@ -1,7 +1,7 @@
 # 号証スタンプ (GoshoStamp)
 
 裁判所提出用書証PDFへの号証スタンプ付与・墨消し・証拠説明書(Excel)自動生成を行う
-Windowsデスクトップアプリ。要件定義書に基づく実装。
+Windowsデスクトップアプリ（およびブラウザ版 `web/`）。要件定義書に基づく実装。
 
 ## 構成
 
@@ -19,6 +19,35 @@ Windowsデスクトップアプリ。要件定義書に基づく実装。
 - build_scripts/build.bat     Windowsビルド一括スクリプト
 - build_scripts/installer.iss Inno Setupスクリプト
 - インストール手順書.md        事務員向け(SmartScreen対応込み)
+
+## ブラウザ版（web/）
+
+インストール不要で、ブラウザだけで同じ作業（スタンプ付与・ページ編集・墨消し・証拠説明書の自動作成）ができる版です。
+GitHub Pages で公開します（`.github/workflows/pages.yml`）。
+
+- PDFや入力内容はすべてブラウザ内で処理し、外部のサーバーへは送信しません（CSPで外部への通信を禁止）。
+- 作業内容はブラウザ内（IndexedDB）に自動保存します。別のPCへの移行や控えには「バックアップ保存」（zip）を使います。
+- スタンプのフォントは BIZ UDゴシック を同梱し、使う文字だけをサブセット化してPDFに埋め込みます。
+- 墨消ししたページは出力時に画像化して黒塗りするため、塗った部分の文字・画像はPDFに残りません
+  （そのページの文字検索はできなくなります）。パスワード付きPDFは全ページ画像化して出力します。
+- 証拠説明書は同梱のmints対応ひな型（または登録した自事務所テンプレート）のXMLを直接書き換え、書式を維持します。
+
+構成:
+
+- web/index.html, web/css/      画面
+- web/js/app.js                 メイン画面（事件・プロジェクト・一覧表・出力）
+- web/js/editor.js              ページ編集（並べ替え・削除・回転・墨消し）
+- web/js/preview.js             スタンプ位置の確認・調整
+- web/js/pdfwork.js             PDF処理（ページ操作・墨消し・スタンプ描画）
+- web/js/numbering.js           号証の付番・表記・ファイル名
+- web/js/excel.js               証拠説明書xlsx出力
+- web/js/storage.js             ブラウザ内保存（IndexedDB）
+- web/js/subset.js              フォントのサブセット化（HarfBuzz/WebAssembly）
+- web/vendor/, web/fonts/       同梱ライブラリ・フォント（web/THIRD_PARTY_LICENSES.md）
+- tests/web/                    コアロジックのテスト（`node --test tests/web/*.test.mjs`）
+
+ローカルで試すには `cd web && python -m http.server 8000` を実行し、http://localhost:8000/ を開きます
+（ファイルを直接開く file:// では動きません）。
 
 ## 開発環境での実行
 
